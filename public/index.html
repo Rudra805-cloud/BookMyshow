@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SeatHold | Rangmanch Studio Theatre</title>
+    <link rel="stylesheet" href="/public/styles.css">
+    <script src="/public/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="heading">
+        <p class="eyebrow">RANGMANCH STUDIO THEATRE</p>
+        <h1>Choose your seats</h1>
+        <p class="subtitle">Select up to four seats. Your hold lasts for two minutes.</p>
+      </header>
+
+      <section class="booking" aria-label="Seat booking">
+        <div class="screen">STAGE</div>
+        <div id="seat-grid" class="seat-grid" aria-live="polite"></div>
+        <div class="legend" aria-label="Seat legend">
+          <span><i class="swatch available"></i>Available</span>
+          <span><i class="swatch selected"></i>Selected</span>
+          <span><i class="swatch mine"></i>Your hold</span>
+          <span><i class="swatch other"></i>Held</span>
+          <span><i class="swatch booked"></i>Booked / unavailable</span>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div>
+          <p id="selection" class="selection">No seats selected</p>
+          <p id="timer" class="timer" aria-live="polite"></p>
+        </div>
+        <div class="buttons">
+          <button id="hold-button" class="button secondary" type="button" disabled>Hold seats</button>
+          <button id="confirm-button" class="button primary" type="button" disabled>Confirm booking</button>
+        </div>
+      </section>
+      <p id="notice" class="notice" role="status" aria-live="assertive"></p>
+    </main>
+  </body>
+</html>
