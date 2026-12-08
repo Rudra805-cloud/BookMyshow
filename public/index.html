@@ -4,40 +4,100 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SeatHold | Rangmanch Studio Theatre</title>
-    <link rel="stylesheet" href="/public/styles.css">
-    <script src="/public/app.js" defer></script>
+    <link rel="stylesheet" href="/assets/styles.css">
+      <script src="/assets/app.js" defer></script>
   </head>
   <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="SeatHold home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 10V7a7 7 0 0 1 14 0v3M4 10h16v8H4zM8 18v3m8-3v3"/></svg>
+        </span>
+        <span>SeatHold</span>
+      </a>
+      <span class="secure-label">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3m-12 0h14v10H5z"/></svg>
+        Secure booking
+      </span>
+    </header>
+
     <main class="page">
-      <header class="heading">
-        <p class="eyebrow">RANGMANCH STUDIO THEATRE</p>
-        <h1>Choose your seats</h1>
-        <p class="subtitle">Select up to four seats. Your hold lasts for two minutes.</p>
-      </header>
+      <nav class="steps" aria-label="Booking progress">
+        <span class="step active"><b>1</b> Select seats</span>
+        <span class="step-line"></span>
+        <span class="step"><b>2</b> Hold & confirm</span>
+      </nav>
 
-      <section class="booking" aria-label="Seat booking">
-        <div class="screen">STAGE</div>
-        <div id="seat-grid" class="seat-grid" aria-live="polite"></div>
-        <div class="legend" aria-label="Seat legend">
-          <span><i class="swatch available"></i>Available</span>
-          <span><i class="swatch selected"></i>Selected</span>
-          <span><i class="swatch mine"></i>Your hold</span>
-          <span><i class="swatch other"></i>Held</span>
-          <span><i class="swatch booked"></i>Booked / unavailable</span>
-        </div>
-      </section>
-
-      <section class="controls">
+      <section class="show-header" aria-labelledby="show-title">
         <div>
-          <p id="selection" class="selection">No seats selected</p>
-          <p id="timer" class="timer" aria-live="polite"></p>
+          <p class="eyebrow">Live performance</p>
+          <h1 id="show-title">Rangmanch Studio Theatre</h1>
+          <p class="show-meta">
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-12A7 7 0 1 0 5 9c0 5.9 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg> Main auditorium</span>
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 3v8m8-8v8"/></svg> Today</span>
+          </p>
         </div>
-        <div class="buttons">
-          <button id="hold-button" class="button secondary" type="button" disabled>Hold seats</button>
-          <button id="confirm-button" class="button primary" type="button" disabled>Confirm booking</button>
-        </div>
+        <div id="status-chip" class="status-chip"><span></span> Booking open</div>
       </section>
-      <p id="notice" class="notice" role="status" aria-live="assertive"></p>
+
+      <div class="booking-layout">
+        <section class="seat-card" aria-label="Seat selection">
+          <div class="card-heading">
+            <div>
+              <p class="section-kicker">Your seats</p>
+              <h2>Choose a seat</h2>
+            </div>
+            <p class="selection-count" id="selection-count">0 of 4</p>
+          </div>
+
+          <div class="theatre">
+            <div class="stage" aria-label="Stage at the front">
+              <span>STAGE</span>
+            </div>
+            <div id="seat-grid" class="seat-grid" aria-label="Theatre seat map" aria-live="polite"></div>
+          </div>
+
+          <div class="legend" aria-label="Seat status legend">
+            <span><i class="swatch available"></i>Available</span>
+            <span><i class="swatch selected"></i>Selected</span>
+            <span><i class="swatch mine"></i>Your hold</span>
+            <span><i class="swatch held"></i>Held</span>
+            <span><i class="swatch booked"></i>Booked</span>
+          </div>
+        </section>
+
+        <aside class="summary-card" aria-label="Booking summary">
+          <p class="section-kicker">Booking summary</p>
+          <div class="summary-row">
+            <span>Venue</span>
+            <strong>Studio Theatre</strong>
+          </div>
+          <div class="summary-row">
+            <span>Seats</span>
+            <strong id="selection">No seats selected</strong>
+          </div>
+          <div class="summary-divider"></div>
+          <div id="timer-panel" class="timer-panel" hidden>
+            <div>
+              <span>Hold expires in</span>
+              <strong id="timer" aria-live="polite">2:00</strong>
+            </div>
+            <div class="timer-track"><span id="timer-progress"></span></div>
+          </div>
+          <p id="notice" class="notice" role="status" aria-live="assertive">Select up to 4 available seats.</p>
+          <button id="hold-button" class="action-button primary" type="button" disabled>
+            <span>Hold seats</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button id="confirm-button" class="action-button confirm" type="button" hidden>
+            Confirm booking
+          </button>
+          <p class="payment-note">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3m-12 0h14v10H5z"/></svg>
+            No payment required
+          </p>
+        </aside>
+      </div>
     </main>
   </body>
 </html>

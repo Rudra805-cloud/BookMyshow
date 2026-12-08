@@ -1,7 +1,7 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const { ROWS, SEATS_PER_ROW } = require("./seat-data");
+const { ROWS, SEATS_PER_ROW } = require("../data/seat-layout");
 
 function createBookingService(seats, options = {}) {
   const statePath = options.statePath || path.join(process.cwd(), "data", "state.json");

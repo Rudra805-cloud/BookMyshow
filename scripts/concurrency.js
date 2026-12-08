@@ -7,7 +7,7 @@ const fs = require("node:fs");
 async function main() {
   const port = 3141;
   const statePath = path.join(os.tmpdir(), `seathold-race-${process.pid}.json`);
-  const server = spawn(process.execPath, ["server.js"], {
+  const server = spawn(process.execPath, ["src/server.js"], {
     env: { ...process.env, PORT: String(port), SEATHOLD_STATE_PATH: statePath },
     stdio: "inherit",
   });

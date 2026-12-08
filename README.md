@@ -2,6 +2,25 @@
 
 A small seat-booking app for Rangmanch Studio Theatre. It uses Node.js built-ins only; no dependency install or build step is required.
 
+## Project structure
+
+```text
+src/
+  app.js                 # HTTP application and static asset hosting
+  server.js              # Process entry point
+  controllers/           # HTTP request/response handling
+  routes/                # API route registration
+  services/              # Hold, expiry, booking, and concurrency logic
+  data/                  # Source seat-layout normalization
+public/
+  index.html             # Accessible page shell
+  assets/app.js          # Client state and interactions
+  assets/styles.css      # Responsive HCI-focused visual system
+test/app.test.js         # API and integration tests
+scripts/concurrency.js   # 50-request concurrency demonstration
+seats.json               # Supplied legacy seat data
+```
+
 ## Run it
 
 Requires Node.js 20 or newer.

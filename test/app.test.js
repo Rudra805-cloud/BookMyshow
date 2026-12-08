@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
-const { createApp } = require("../server");
+const { createApp } = require("../src/app");
 
 const tempDirectories = [];
 const servers = [];
@@ -60,10 +60,12 @@ test("serves the booking page and its client assets", async () => {
   const app = await startApp();
   const page = await fetch(app.baseUrl);
   const html = await page.text();
-  const script = await fetch(`${app.baseUrl}/public/app.js`);
+  const script = await fetch(`${app.baseUrl}/assets/app.js`);
+  const styles = await fetch(`${app.baseUrl}/assets/styles.css`);
   assert.equal(page.status, 200);
-  assert.match(html, /Choose your seats/);
+  assert.match(html, /Rangmanch Studio Theatre/);
   assert.equal(script.status, 200);
+  assert.equal(styles.status, 200);
 });
 
 test("validates request bodies and rejects oversized JSON with an error response", async () => {
