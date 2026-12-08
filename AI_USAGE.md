@@ -1,7 +1,7 @@
 # AI usage
 
-I used GitHub Copilot to interpret the assignment, scaffold the Node.js application, implement the booking rules, and draft the tests and documentation.
+GitHub Copilot in VS Code was used to interpret the assignment, build the Node.js application, implement the booking rules, and draft tests and documentation.
 
-One generated approach could have treated the in-memory availability check as sufficient for concurrency. I reviewed the simultaneous-request requirement and added a serialized mutation queue, then verified it with a 50-request test and runnable demonstration.
+An initial lonely-seat test scenario selected A6 and A8, but the test run showed it did not create a new isolated seat because A7 is already booked in the supplied data. The scenario was corrected to hold A1 first and then request A3, which correctly tests whether A2 would be left alone.
 
-I reviewed the source-data corrections and documented the assumptions in `DATA_ISSUES.md` and `DECISIONS.md`. I should be able to explain and adjust these choices during the follow-up.
+**Personal contribution:** Before submitting, the candidate should replace this note with one specific part they personally reviewed or changed and why. No independent candidate contribution was provided during this session, so it would be misleading to claim one here.
