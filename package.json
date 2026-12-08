@@ -1,0 +1,14 @@
+{
+  "name": "seathold",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small, concurrency-safe theatre seat booking application",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "race": "node scripts/concurrency.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
