@@ -66,12 +66,56 @@ test("serves the booking page and its client assets", async () => {
   assert.equal(script.status, 200);
 });
 
+test("validates request bodies and rejects oversized JSON with an error response", async () => {
+  const app = await startApp();
+  const missingUser = await fetch(`${app.baseUrl}/holds`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ seatIds: ["A1"] }),
+  });
+  assert.equal(missingUser.status, 400);
+  assert.match((await missingUser.json()).error, /X-User-Id/);
+
+  const malformed = await fetch(`${app.baseUrl}/holds`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-User-Id": "alice" },
+    body: "{invalid",
+  });
+  assert.equal(malformed.status, 400);
+  assert.match((await malformed.json()).error, /valid JSON/);
+
+  const oversized = await fetch(`${app.baseUrl}/holds`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-User-Id": "alice" },
+    body: JSON.stringify({ padding: "x".repeat(17_000) }),
+  });
+  assert.equal(oversized.status, 413);
+  assert.match((await oversized.json()).error, /too large/);
+});
+
 test("a conflicting multi-seat hold makes no partial reservation", async () => {
   const app = await startApp();
   const { response } = await request(app.baseUrl, "POST", "/holds", "alice", { seatIds: ["A1", "A7"] });
   assert.equal(response.status, 409);
   const { body } = await request(app.baseUrl, "GET", "/seats", "alice");
   assert.equal(body.seats.find((seat) => seat.id === "A1").status, "AVAILABLE");
+});
+
+test("seat refresh exposes hold ownership only to its owner", async () => {
+  const app = await startApp();
+  const held = await request(app.baseUrl, "POST", "/holds", "alice", { seatIds: ["C3"] });
+  assert.equal(held.response.status, 201);
+
+  const owner = await request(app.baseUrl, "GET", "/seats", "alice");
+  const other = await request(app.baseUrl, "GET", "/seats", "bob");
+  const ownerSeat = owner.body.seats.find((seat) => seat.id === "C3");
+  const otherSeat = other.body.seats.find((seat) => seat.id === "C3");
+  assert.equal(ownerSeat.status, "HELD");
+  assert.equal(ownerSeat.heldByCurrentUser, true);
+  assert.equal(ownerSeat.holdId, held.body.holdId);
+  assert.equal(otherSeat.status, "HELD");
+  assert.equal(otherSeat.heldByCurrentUser, false);
+  assert.equal(Object.hasOwn(otherSeat, "holdId"), false);
 });
 
 test("rejects a hold that would leave a newly isolated seat", async () => {
@@ -122,4 +166,22 @@ test("a hold cannot be confirmed or cancelled by another user", async () => {
   const cancel = await request(app.baseUrl, "DELETE", `/holds/${held.body.holdId}`, "bob");
   assert.equal(confirm.response.status, 403);
   assert.equal(cancel.response.status, 403);
+});
+
+test("a valid cancellation returns no content and releases the seats", async () => {
+  const app = await startApp();
+  const held = await request(app.baseUrl, "POST", "/holds", "alice", { seatIds: ["D1"] });
+  const cancelled = await request(app.baseUrl, "DELETE", `/holds/${held.body.holdId}`, "alice");
+  assert.equal(cancelled.response.status, 204);
+  assert.equal(cancelled.body, null);
+  const { body } = await request(app.baseUrl, "GET", "/seats", "alice");
+  assert.equal(body.seats.find((seat) => seat.id === "D1").status, "AVAILABLE");
+});
+
+test("rejects duplicate seats and holds for blocked seats", async () => {
+  const app = await startApp();
+  const duplicate = await request(app.baseUrl, "POST", "/holds", "alice", { seatIds: ["D1", "D1"] });
+  const blocked = await request(app.baseUrl, "POST", "/holds", "alice", { seatIds: ["B6"] });
+  assert.equal(duplicate.response.status, 400);
+  assert.equal(blocked.response.status, 400);
 });

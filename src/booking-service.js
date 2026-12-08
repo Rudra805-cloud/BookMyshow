@@ -5,9 +5,11 @@ const { ROWS, SEATS_PER_ROW } = require("./seat-data");
 
 function createBookingService(seats, options = {}) {
   const statePath = options.statePath || path.join(process.cwd(), "data", "state.json");
-  const holdDurationMs = options.holdDurationMs || 120_000;
+  const holdDurationMs = options.holdDurationMs ?? 120_000;
   const seatsById = new Map(seats.map((seat) => [seat.id, { ...seat }]));
   const holds = new Map();
+  const holdBySeat = new Map();
+  const holdByUser = new Map();
   const timers = new Map();
   const confirmed = new Map();
   let queue = Promise.resolve();
@@ -51,6 +53,8 @@ function createBookingService(seats, options = {}) {
     const hold = holds.get(holdId);
     if (!hold) return;
     holds.delete(holdId);
+    holdByUser.delete(hold.userId);
+    for (const seatId of hold.seatIds) holdBySeat.delete(seatId);
     const timer = timers.get(holdId);
     if (timer) clearTimeout(timer);
     timers.delete(holdId);
@@ -66,10 +70,7 @@ function createBookingService(seats, options = {}) {
   function isOccupied(seatId) {
     const seat = seatsById.get(seatId);
     if (!seat || seat.status === "BLOCKED" || booked.has(seatId)) return true;
-    for (const hold of holds.values()) {
-      if (hold.seatIds.includes(seatId)) return true;
-    }
-    return false;
+    return holdBySeat.has(seatId);
   }
 
   function createsLonelySeat(candidateIds) {
@@ -93,23 +94,18 @@ function createBookingService(seats, options = {}) {
     cleanExpired();
     const result = [];
     for (const seat of seatsById.values()) {
-      let ownerHold = null;
-      let held = false;
-      for (const hold of holds.values()) {
-        if (!hold.seatIds.includes(seat.id)) continue;
-        held = true;
-        if (hold.userId === userId) ownerHold = hold;
-        break;
-      }
+      const ownerHold = holdBySeat.get(seat.id);
       result.push({
         id: seat.id,
         row: seat.row,
         number: seat.number,
         status: booked.has(seat.id) ? "BOOKED"
           : seat.status === "BLOCKED" ? "BLOCKED"
-            : held ? "HELD" : "AVAILABLE",
-        heldByCurrentUser: Boolean(ownerHold),
-        ...(ownerHold ? { holdId: ownerHold.id, expiresAt: new Date(ownerHold.expiresAt).toISOString() } : {}),
+            : ownerHold ? "HELD" : "AVAILABLE",
+        heldByCurrentUser: Boolean(ownerHold && ownerHold.userId === userId),
+        ...(ownerHold && ownerHold.userId === userId
+          ? { holdId: ownerHold.id, expiresAt: new Date(ownerHold.expiresAt).toISOString() }
+          : {}),
       });
     }
     return result;
@@ -122,7 +118,7 @@ function createBookingService(seats, options = {}) {
         || new Set(seatIds).size !== seatIds.length) {
       return { status: 400, body: { error: "Select between 1 and 4 distinct seat IDs." } };
     }
-    if ([...holds.values()].some((hold) => hold.userId === userId)) {
+    if (holdByUser.has(userId)) {
       return { status: 400, body: { error: "Cancel or confirm your existing hold before holding more seats." } };
     }
     for (const id of seatIds) {
@@ -143,6 +139,8 @@ function createBookingService(seats, options = {}) {
     const expiresAt = Date.now() + holdDurationMs;
     const hold = { id, userId, seatIds: [...seatIds], expiresAt };
     holds.set(id, hold);
+    holdByUser.set(userId, hold);
+    for (const seatId of seatIds) holdBySeat.set(seatId, hold);
     const timer = setTimeout(() => expireHold(id), holdDurationMs);
     if (typeof timer.unref === "function") timer.unref();
     timers.set(id, timer);

@@ -20,15 +20,19 @@ function sendJson(response, status, body) {
 function readJson(request) {
   return new Promise((resolve, reject) => {
     let data = "";
+    let tooLarge = false;
     request.setEncoding("utf8");
     request.on("data", (chunk) => {
+      if (tooLarge) return;
       data += chunk;
       if (data.length > 16_384) {
+        tooLarge = true;
         reject(Object.assign(new Error("Request body is too large."), { status: 413 }));
-        request.destroy();
+        request.resume();
       }
     });
     request.on("end", () => {
+      if (tooLarge) return;
       try {
         resolve(data ? JSON.parse(data) : {});
       } catch {
@@ -37,6 +41,14 @@ function readJson(request) {
     });
     request.on("error", reject);
   });
+}
+
+function decodeHoldId(encodedId) {
+  try {
+    return decodeURIComponent(encodedId);
+  } catch {
+    throw Object.assign(new Error("Hold ID is malformed."), { status: 400 });
+  }
 }
 
 function validUserId(value) {
@@ -81,7 +93,7 @@ function createApp(options = {}) {
           sendJson(response, 400, { error: "X-User-Id header is required." });
           return;
         }
-        const result = await service.confirmHold(userId, decodeURIComponent(confirmMatch[1]));
+        const result = await service.confirmHold(userId, decodeHoldId(confirmMatch[1]));
         sendJson(response, result.status, result.body);
         return;
       }
@@ -92,7 +104,7 @@ function createApp(options = {}) {
           sendJson(response, 400, { error: "X-User-Id header is required." });
           return;
         }
-        const result = await service.cancelHold(userId, decodeURIComponent(cancelMatch[1]));
+        const result = await service.cancelHold(userId, decodeHoldId(cancelMatch[1]));
         sendJson(response, result.status, result.body);
         return;
       }

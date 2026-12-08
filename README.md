@@ -32,7 +32,7 @@ Send a stable browser identifier in `X-User-Id`. The UI creates and persists one
 
 ## Concurrency and expiry
 
-Mutations are serialized through a single in-process promise queue. A request checks and reserves all requested seats while holding its turn in that queue, so another request cannot pass the same availability check before the first reservation is recorded. Booking state is synchronously written to a temporary file and renamed into place before a confirmation succeeds. This protects concurrent requests handled by one app process; run a single server instance when using the JSON-file store.
+Mutations are serialized through a single in-process promise queue. A request checks and reserves all requested seats while holding its turn in that queue, so another request cannot pass the same availability check before the first reservation is recorded. In-memory indexes map seats and users directly to active holds, avoiding a scan of every hold during seat refreshes and availability checks. Booking state is synchronously written to a temporary file and renamed into place before a confirmation succeeds. This protects concurrent requests handled by one app process; run a single server instance when using the JSON-file store.
 
 Each hold has a server-side timer and is also checked against the server clock whenever the API is used. It is removed at expiry even if no request arrives. Active holds intentionally do not survive a process restart; confirmed bookings do.
 
